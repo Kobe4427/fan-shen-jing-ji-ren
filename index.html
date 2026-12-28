@@ -22,6 +22,9 @@ button,input{font:inherit}button{min-height:44px;cursor:pointer}
 .bigbtn{background:linear-gradient(135deg,#2b3568,#1a2148);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px;text-align:left;font-size:16px;line-height:1.4}
 .bigbtn small{display:block;color:#b9c4ff;font-size:13px;margin-top:3px}
 .bigbtn:hover,.bigbtn.sel{border-color:#ff8fb3;background:linear-gradient(135deg,#6d2547,#2b3568)}
+/* 排程行動的執行順序編號（依點選順序，服裝店也照編號輪到才進店） */
+.bigbtn.actbtn{position:relative}
+.bigbtn.actbtn.sel::after{content:attr(data-order);position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;background:#ff5f8f;color:#fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .bigbtn:disabled{opacity:.4;cursor:not-allowed}
 .cta{width:100%;margin-top:12px;background:linear-gradient(90deg,#ff5f8f,#ff9a3d);border:0;color:#fff;font-size:19px;font-weight:800;border-radius:14px;padding:14px}
 .cta:disabled{opacity:.4}
@@ -390,13 +393,65 @@ function sfx(kind){ if(!audioCtx||!musicOn)return; const t=audioCtx.currentTime;
  else if(kind==="bad")[220,185].forEach((f,i)=>note(f,t+i*.16,.3,"sawtooth",.035));
  else if(kind==="heart")[659,880].forEach((f,i)=>note(f,t+i*.12,.35,"sine",.05));
  else note(660,t,.12,"sine",.04); }
+/* 配音全部用國語語音：只挑台灣國語 zh-TW，其次大陸國語 zh-CN（及其他國語 zh）；
+   粵語／廣東話（zh-HK、zh-MO、yue）與日文／英文 voice 一律排除，絕不選到廣東話。
+   全遊戲共用同一個國語 voice，靠音高區分角色。
+   選不到中文 voice 時仍指定 lang="zh-TW"，讓系統用中文唸，不要落到預設英文語音。
+   台詞夾的日文單字先換成中文意思再唸，英文藝名後綴不唸，避免語音中途切換語言。 */
+let zhVoice=null,voicesReady=false,speakToken=0,pendingSpeak=null;
+function pickZhVoice(){ if(!("speechSynthesis" in window))return null;
+ const all=speechSynthesis.getVoices()||[];
+ if(all.length)voicesReady=true;
+ const score=v=>{ const lang=(v.lang||"").toLowerCase().replace(/_/g,"-"),name=(v.name||"").toLowerCase();
+  if(/^(ja|en|ko|yue)/.test(lang))return -1; /* 日文／英文／韓文／粵語 voice 一律不用 */
+  if(lang==="zh-hk"||lang==="zh-mo")return -1; /* 香港／澳門中文 voice 是廣東話，排除 */
+  if(/cantonese|粵語|廣東|sin-?ji|善怡/.test(name))return -1; /* 名稱標明粵語的也排除 */
+  let s=-1;
+  if(lang==="zh-tw")s=100; else if(lang==="zh-cn")s=80;
+  else if(lang.indexOf("zh")===0||lang.indexOf("cmn")===0)s=50; /* 其他 zh／cmn 國語 */
+  else if(/國語|普通話|mandarin/.test(name))s=40;
+  if(s<0)return -1;
+  if(/mei-?jia|美佳|ting-?ting|婷婷|yating|雅婷|hanhan|涵涵|國語|臺灣|台灣/.test(name))s+=10;
+  if(v.localService)s+=2;
+  return s; };
+ let best=null,bestScore=-1;
+ all.forEach(v=>{ const s=score(v); if(s>bestScore){bestScore=s;best=v;} });
+ zhVoice=best; return zhVoice; }
+function primeVoices(){ pickZhVoice(); }
+if("speechSynthesis" in window){ primeVoices();
+ /* 語音清單常是非同步載入：清單一到就重挑中文 voice，
+    並把等清單的那句台詞用中文 voice 補唸（還沒被下一句取代的話） */
+ speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>{
+  pickZhVoice();
+  if(pendingSpeak&&pendingSpeak.token===speakToken){ const p=pendingSpeak;pendingSpeak=null;utter(p); } }); }
+function speechText(text){
+ return text
+  .replace(/がんばります/g,"我會加油的").replace(/がんばって/g,"加油")
+  .replace(/[\u3040-\u30ff\u31f0-\u31ff]+/g," ") /* 其餘假名不唸，不讓語音切去日文 */
+  .replace(/\bOL\b/g,"上班族")
+  .replace(/\b(RIKO|REINA|REIKA|SHIZUKA|MARI|SHIORI|HINA|MIO)\b/g," ") /* 英文藝名後綴不唸 */
+  .replace(/¥/g,"日圓").replace(/＋/g,"加").replace(/＝/g,"等於")
+  .replace(/[「」『』（）()【】…・♥♡⚠🔥]/g,"，")
+  .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu," ")
+  .replace(/\s+/g," ").trim().slice(0,160); }
+function utter(p){ const u=new SpeechSynthesisUtterance(p.clean);
+ u.lang="zh-TW"; u.rate=1.02; u.pitch=p.pitch;
+ const v=zhVoice||pickZhVoice(); if(v)u.voice=v; /* 沒有中文 voice 也保留 lang=zh-TW */
+ speechSynthesis.speak(u); }
 function speak(who,text){ if(!voiceOn||!("speechSynthesis" in window))return;
- speechSynthesis.cancel(); const clean=text.replace(/[「」『』（）()…・♥♡]/g," ").slice(0,120);
- const u=new SpeechSynthesisUtterance(clean); u.lang="zh-TW"; u.rate=1.02;
- u.pitch=who==="旁白"?.85:who.includes("黑崎")?.6:who=== (S?S.name:"")?.8:1.35;
- const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("zh"));
- if(vs.length)u.voice=vs[who.length%vs.length]; speechSynthesis.speak(u); }
-function stopSpeak(){ if("speechSynthesis" in window)speechSynthesis.cancel(); }
+ speechSynthesis.cancel(); pendingSpeak=null;
+ const clean=speechText(text); if(!clean)return;
+ const p={clean:clean,token:++speakToken,
+  pitch:who==="旁白"?.85:who.includes("黑崎")?.6:who===(S?S.name:"")?.8:1.35};
+ if(!voicesReady&&!pickZhVoice()){
+  /* 語音清單還沒載入就直接唸，會落到系統預設（常是英文）語音：
+     先等 voiceschanged 用中文 voice 唸，逾時沒等到也以 lang=zh-TW 唸 */
+  pendingSpeak=p;
+  setTimeout(()=>{ if(pendingSpeak===p&&p.token===speakToken){pendingSpeak=null;utter(p);} },900);
+  return; }
+ utter(p); }
+function stopSpeak(){ speakToken++;pendingSpeak=null;
+ if("speechSynthesis" in window)speechSynthesis.cancel(); }
 /* ---------- data ---------- */
 const CANDS=[
  {id:"sakura",name:"小林櫻",age:22,type:"清純鄰家",loc:"澀谷",img:"dress",act:30,charm:45,pop:8,love:35,salary:18,diff:25,desc:"咖啡店打工的鄉下女孩，長髮清純，對著玻璃窗偷偷練習微笑。試鏡從來沒上過，但眼睛裡有光。",line:"經紀公司……找我嗎？我試鏡從來沒上過……",names:[["櫻井小櫻","清純路線",1],["櫻庭美櫻","性感路線",0],["夜櫻澪","神秘路線",0]]},
@@ -613,26 +668,30 @@ const ACTIONS=[
  ["shoot","📸 拍攝工作","選分級與題材，賺錢主力"],
  ["live","📱 直播宣傳","粉絲＋，禮物收入"],
  ["rest","🌿 休息恢復","體力＋＋，壓力－－"],
- ["date","🌸 私下互動","好感＋，觸發曖昧劇情"]
+ ["date","🌸 私下互動","好感＋，觸發曖昧劇情"],
+ ["shop","👗 服裝店","11 套極大膽版，輪到這步才進店買，買了立繪跟著換"]
 ];
 function planWeek(){ S.sel=[];setBg("office");setPortrait(S.girl.img);mood="office";
  const g=S.girl;
  panel("<h2>📅 第 "+S.week+" 週排程</h2><p>"+g.stage+"（"+g.name+"・"+g.type+"）｜服裝："+g.outfit+"｜粉絲 "+fmt(S.fans)+"（"+fanTier()+"）｜每月支出 ¥"+(25+S.salary)+" 萬</p>"+
  statBars(g)+
+ "<p>點選 3 個行動（服裝店也算一個），編號就是執行順序；點「開始這週」後照順序執行，輪到服裝店才進店選衣服。</p>"+
  '<div class="grid">'+ACTIONS.map(a=>'<button class="bigbtn actbtn" data-a="'+a[0]+'">'+a[1]+'<small>'+a[2]+'</small></button>').join("")+"</div>"+
- '<div class="grid"><button class="bigbtn" id="shopBtn">👗 服裝店<small>11 套極大膽版，買了立繪跟著換</small></button>'+
- '<button class="bigbtn" id="fanBtn">💖 粉絲系統<small>訂閱／見面會／深夜直播特輯</small></button></div>'+
+ '<div class="grid"><button class="bigbtn" id="fanBtn">💖 粉絲系統<small>訂閱／見面會／深夜直播特輯</small></button></div>'+
  '<button class="cta" id="goBtn" disabled>選 3 個行動開始這週（0/3）</button>');
  document.querySelectorAll(".actbtn").forEach(b=>b.onclick=()=>{ const a=b.dataset.a;
-  const i=S.sel.indexOf(a); if(i>=0){S.sel.splice(i,1);b.classList.remove("sel");}
-  else if(S.sel.length<3){S.sel.push(a);b.classList.add("sel");} sfx("click");
+  const i=S.sel.indexOf(a); if(i>=0)S.sel.splice(i,1);
+  else if(S.sel.length<3)S.sel.push(a); sfx("click");
+  /* 依點選順序標編號，取消或改選後重新編，執行順序一目了然 */
+  document.querySelectorAll(".actbtn").forEach(x=>{ const n=S.sel.indexOf(x.dataset.a);
+   x.classList.toggle("sel",n>=0); x.dataset.order=n>=0?n+1:""; });
   $("goBtn").disabled=S.sel.length!==3;
   $("goBtn").textContent=S.sel.length===3?"▶ 開始這週！":"選 3 個行動開始這週（"+S.sel.length+"/3）"; });
- $("shopBtn").onclick=shop; $("fanBtn").onclick=fansMenu;
+ $("fanBtn").onclick=fansMenu;
  $("goBtn").onclick=()=>runActions(S.sel.slice()); }
 function runActions(list){ if(!list.length)return randomEvent();
  const a=list.shift(),g=S.girl,done=()=>runActions(list);
- if(g.energy<15&&a!=="rest"){ play([{who:"{girl}",text:"社長……我真的沒力氣了。對不起……"},
+ if(g.energy<15&&a!=="rest"&&a!=="shop"){ play([{who:"{girl}",text:"社長……我真的沒力氣了。對不起……"},
    {who:"旁白",text:"體力見底，行動自動改為休息。硬撐只會倒下。"}],()=>{fx({energy:35,stress:-15,mood:5});done();});return; }
  if(a==="act"){ const gain=g.type.includes("夢想")?rnd(6,10):rnd(4,7);
   play([{bg:"talk",img:"talk",who:"旁白",text:"演技訓練：台詞、走位、鏡頭感。她一遍遍重來，汗濕了瀏海也不喊停。"},
@@ -654,7 +713,11 @@ function runActions(list){ if(!list.length)return randomEvent();
    [{bg:"office",img:g.img,who:"旁白",text:"慶功小酌：銷量破紀錄，兩人在辦公室開了便宜香檳。她臉紅紅地舉杯。"},
     {who:"{girl}",text:"敬社長。敬我們——還沒結束的故事。"}]];
   play(pick(scenes),()=>{fx({love:rnd(7,12),mood:12,stress:-10});done();}); }
- else if(a==="shoot"){ shootMenu(done); } }
+ else if(a==="shoot"){ shootMenu(done); }
+ else if(a==="shop"){ /* 排程輪到服裝店這一步，才進店選衣服；買完接著執行後面的行動 */
+  play([{bg:"office",img:g.img,who:"旁白",text:"【服裝店】照排程來到服裝店。她看著整排大膽的服裝，眼睛發亮，又有點害羞。"},
+        {who:"{girl}",text:"社長，幫我挑一件……要讓粉絲心跳加速的那種。"}],
+   ()=>shop(done)); } }
 function shootMenu(done){ setBg("talk");setPortrait(S.girl.img);
  panel("<h2>📸 拍攝工作</h2><p>選分級。她自願、底線不能踩——信任（好感）不夠的級別她會拒絕，硬逼掉好感甚至走人。</p>"+
  '<div class="grid">'+TIERS.map((t,i)=>'<button class="bigbtn tierbtn" data-i="'+i+'" '+(S.girl.love<t.need||S.funds<t.cost?"disabled":"")+">"+t.name+"<small>成本 ¥"+t.cost+" 萬・收入 ¥"+t.rev[0]+"–"+t.rev[1]+" 萬・需好感 "+t.need+"<br>"+t.desc+"</small></button>").join("")+"</div>"+
@@ -709,17 +772,19 @@ function endWeek(){ if(S.funds<0)return bankrupt();
  if(S.subs){ const inc=Math.round(S.fans/8000); if(inc>0){S.funds+=inc;toast("💖 付費訂閱收入 +"+yen(inc*10000));} }
  if(S.week>=12)return finale();
  S.week++; refreshTop(); weekIntro(); }
-function shop(){ setBg("office");setPortrait(S.girl.img);const g=S.girl;
- panel("<h2>👗 服裝店</h2><p>買了就換上，立繪跟著變，數值加成。好感不夠的服裝她會拒絕穿。</p>"+
+/* 服裝店只在排程執行到這一步時進入（done＝買完後繼續後續行動／劇情）；
+   沒有 done 時（舊存檔等入口）買完回排程 */
+function shop(done){ setBg("office");setPortrait(S.girl.img);const g=S.girl;
+ panel("<h2>👗 服裝店</h2><p>買了就換上，立繪跟著變，數值加成。好感不夠的服裝她會拒絕穿。"+(done?"挑好後點下方按鈕，繼續這週後面的行動。":"")+"</p>"+
  '<div class="grid">'+OUTFITS.map((o,i)=>{const owned=g.owned.includes(o[0]);
   return '<button class="bigbtn outfitbtn" data-i="'+i+'" '+(S.funds<o[1]&&!owned?"disabled":"")+">"+(g.outfit===o[0]?"✅ ":"")+o[0]+"<small>"+(owned?"已擁有・點擊換裝":"¥"+o[1]+" 萬")+"・需好感 "+o[5]+"<br>"+o[4]+"</small></button>";}).join("")+"</div>"+
- '<button class="cta" id="shopBack">回排程</button>');
- $("shopBack").onclick=planWeek;
+ '<button class="cta" id="shopBack">'+(done?"✅ 挑好了，繼續這週 ▶":"回排程")+"</button>");
+ $("shopBack").onclick=()=>{ sfx("click"); if(done)done(); else planWeek(); };
  document.querySelectorAll(".outfitbtn").forEach(b=>b.onclick=()=>{ const o=OUTFITS[+b.dataset.i];
-  if(g.love<o[5]){ play([{who:"{girl}",text:"社長，這件……我還沒準備好。等我們再信任彼此一點，好嗎？"}],shop);return; }
+  if(g.love<o[5]){ play([{who:"{girl}",text:"社長，這件……我還沒準備好。等我們再信任彼此一點，好嗎？"}],()=>shop(done));return; }
   if(!g.owned.includes(o[0])){ S.funds-=o[1];g.owned.push(o[0]);fx(Object.assign({},o[3]));sfx("coin"); }
   g.outfit=o[0];g.img=o[2];setPortrait(o[2]);
-  play([{bg:o[2],img:o[2],who:"{girl}",text:"社長……這件「"+o[0]+"」，好看嗎？你不要只看衣服，看我。"}],shop); }); }
+  play([{bg:o[2],img:o[2],who:"{girl}",text:"社長……這件「"+o[0]+"」，好看嗎？你不要只看衣服，看我。"}],()=>shop(done)); }); }
 function fansMenu(){ const g=S.girl;setPortrait(g.img);
  panel("<h2>💖 粉絲系統</h2><p>粉絲 "+fmt(S.fans)+"（"+fanTier()+"）｜門檻：1 萬小有名氣／10 萬反派注意到／50 萬新人王候選／100 萬傳說級</p>"+
  '<div class="grid">'+
@@ -791,12 +856,13 @@ function saveModal(loadOnly){ const arr=slots();
   if(!S.girl)scoutMenu(); else weekIntro(); }); }
 /* ---------- wiring ---------- */
 /* 18 禁年齡確認：確認滿 18 歲才顯示輸入資料畫面；未滿顯示請離開畫面，不進遊戲 */
-$("ageEnterBtn").onclick=()=>{ $("ageGate").style.display="none";
+$("ageEnterBtn").onclick=()=>{ primeVoices(); /* 先載入語音清單，第一句台詞就用國語 voice */
+ $("ageGate").style.display="none";
  $("titleScr").style.display="flex"; fitStage(); };
 $("ageLeaveBtn").onclick=()=>{ $("ageMain").style.display="none";
  $("ageBye").style.display="block"; };
 $("startBtn").onclick=()=>{ const name=$("inName").value.trim(),company=$("inCompany").value.trim();
- ensureAudio();sfx("coin"); enterGameMode(); /* 先收鍵盤、進橫式舞台，再開局；全螢幕由玩家自己點右下角按鈕，不自動強制 */
+ ensureAudio();primeVoices();sfx("coin"); enterGameMode(); /* 先收鍵盤、進橫式舞台，再開局；全螢幕由玩家自己點右下角按鈕，不自動強制 */
  newGame(name,company); };
 $("loadBtn").onclick=()=>{ ensureAudio();saveModal(true); };
 $("saveBtn").onclick=()=>saveModal(false);
