@@ -401,14 +401,14 @@ function stopSpeak(){ if("speechSynthesis" in window)speechSynthesis.cancel(); }
 const CANDS=[
  {id:"sakura",name:"小林櫻",age:22,type:"清純鄰家",loc:"澀谷",img:"dress",act:30,charm:45,pop:8,love:35,salary:18,diff:25,desc:"咖啡店打工的鄉下女孩，長髮清純，對著玻璃窗偷偷練習微笑。試鏡從來沒上過，但眼睛裡有光。",line:"經紀公司……找我嗎？我試鏡從來沒上過……",names:[["櫻井小櫻","清純路線",1],["櫻庭美櫻","性感路線",0],["夜櫻澪","神秘路線",0]]},
  {id:"riko",name:"藤原莉子",age:23,type:"網紅店員",loc:"澀谷",img:"ol",act:35,charm:65,pop:25,love:20,salary:26,diff:55,desc:"澀谷時尚店員，自帶三萬粉絲，個性強、講話快，鏡頭感天生滿點。",line:"簽我？先說好，我的帳號我自己管，社長。",names:[["莉子 RIKO","網紅路線",1],["藤原莉莉","清純路線",0],["女王莉子","性感路線",0]]},
- {id:"reina",name:"中村玲奈",age:24,type:"時尚模特兒",loc:"澀谷",img:"gown",act:40,charm:80,pop:20,love:15,salary:34,diff:65,desc:"身高腿長的時尚模特兒，站在人群裡自動發光，要價也最高。",line:"我的時間很貴喔，社長。你確定付得起？",names:[["玲奈 REINA","時尚路線",1],["中村玲","清純路線",0],["夜玲奈","神秘路線",0]]},
+ {id:"reina",name:"中村玲奈",age:24,type:"時尚模特兒",loc:"澀谷",img:"redcarpet",act:40,charm:80,pop:20,love:15,salary:34,diff:65,desc:"身高腿長的時尚模特兒，站在人群裡自動發光，要價也最高。",line:"我的時間很貴喔，社長。你確定付得起？",names:[["玲奈 REINA","時尚路線",1],["中村玲","清純路線",0],["夜玲奈","神秘路線",0]]},
  {id:"reika",name:"森田麗華",age:27,type:"夜店公關",loc:"新宿",img:"queen",act:45,charm:85,pop:22,love:18,salary:30,diff:45,desc:"新宿夜生活的女王，魅力壓場，但醜聞風險也高。",line:"呵，小社長。想簽我，先證明你不是玩玩的。",names:[["麗華 REIKA","女王路線",1],["森田麗","清純路線",0],["黑麗華","神秘路線",0]]},
  {id:"shizuka",name:"黑澤靜香",age:29,type:"性感御姐",loc:"新宿",img:"gown",act:55,charm:78,pop:15,love:22,salary:28,diff:50,desc:"成熟穩重的御姐，不吃甜言蜜語，只看合約和誠意。",line:"甜言蜜語免了。條件寫清楚，我再考慮。",names:[["靜香 SHIZUKA","御姐路線",1],["黑澤靜","神秘路線",0],["靜香子","清純路線",0]]},
  {id:"mari",name:"金城真理",age:25,type:"拜金現實",loc:"新宿",img:"bikini",act:38,charm:72,pop:18,love:10,salary:36,diff:40,desc:"錢到位就配合，笑容專業，但真心很難買。",line:"先談錢，社長。感情是另外的價錢。",names:[["真理 MARI","性感路線",1],["金城瑪莉","網紅路線",0],["真理子","清純路線",0]]},
  {id:"shiori",name:"青木詩織",age:26,type:"劇場演員",loc:"下北澤",img:"kimono",act:82,charm:50,pop:6,love:25,salary:24,diff:70,desc:"下北澤劇場的演技派，對成人產業最抗拒，但演技底子無人能敵。",line:"我演了八年舞台劇。你要我轉行……給我一個理由。",names:[["詩織 SHIORI","演技路線",1],["青木詩","清純路線",0],["詩織夫人","神秘路線",0]]},
- {id:"hina",name:"前田陽菜",age:21,type:"夢想努力",loc:"下北澤",img:"dress",act:42,charm:55,pop:10,love:40,salary:17,diff:30,desc:"打三份工也要追夢的努力家，訓練效果加倍，笑容像太陽。",line:"真的嗎？我每天練習到半夜，就是等一個機會！",names:[["陽菜 HINA","元氣路線",1],["前田陽","清純路線",0],["陽菜子","性感路線",0]]},
+ {id:"hina",name:"前田陽菜",age:21,type:"夢想努力",loc:"下北澤",img:"cafe",act:42,charm:55,pop:10,love:40,salary:17,diff:30,desc:"打三份工也要追夢的努力家，訓練效果加倍，笑容像太陽。",line:"真的嗎？我每天練習到半夜，就是等一個機會！",names:[["陽菜 HINA","元氣路線",1],["前田陽","清純路線",0],["陽菜子","性感路線",0]]},
  {id:"mio",name:"白石澪",age:22,type:"害羞宅女",loc:"下北澤",img:"talk",act:36,charm:58,pop:12,love:30,salary:18,diff:35,desc:"平常戴眼鏡躲在角落，鏡頭前卻反差爆發，宅系粉絲最愛這一型。",line:"我、我不擅長跟人說話……但如果是鏡頭的話，可以。",names:[["澪 MIO","反差路線",1],["白石澪音","清純路線",0],["夜澪","神秘路線",0]]},
- {id:"genius",name:"天宮澪奈",age:24,type:"稀有天才",loc:"澀谷",img:"gown",act:90,charm:92,pop:30,love:8,salary:50,diff:85,desc:"傳說中的天才——潛力全滿，大公司都在搶。談崩了，她就會變成黑崎的王牌。",line:"小公司？有意思。讓我看看你的野心值多少錢。",names:[["澪奈 REINA","傳說路線",1],["天宮澪","神秘路線",0],["澪奈女王","女王路線",0]]}
+ {id:"genius",name:"天宮澪奈",age:24,type:"稀有天才",loc:"澀谷",img:"office",act:90,charm:92,pop:30,love:8,salary:50,diff:85,desc:"傳說中的天才——潛力全滿，大公司都在搶。談崩了，她就會變成黑崎的王牌。",line:"小公司？有意思。讓我看看你的野心值多少錢。",names:[["澪奈 REINA","傳說路線",1],["天宮澪","神秘路線",0],["澪奈女王","女王路線",0]]}
 ];
 const OUTFITS=[
  ["清純洋裝",3,"dress",{charm:3},"反差擔當，清純感拉滿",0],
@@ -423,6 +423,7 @@ const OUTFITS=[
  ["女王皮衣",20,"queen",{charm:10,pop:5},"魅力＋＋＋＋",60],
  ["訂製舞台服",30,"redcarpet",{act:5,charm:5,pop:8},"全數值＋，頒獎專用",55]
 ];
+const THEME_IMG={"清純初戀":"dress","性感誘惑":"bikini","女僕咖啡廳":"cafe","職場 OL 誘惑":"ol","女王調教系":"queen","溫泉旅館":"kimono","海邊濕身寫真":"bikini","深夜直播特輯":"night","內衣寫真特輯":"bikini","透視禮服晚宴":"gown","華語市場特供":"kimono","大作劇情片":"redcarpet"};
 const THEMES=["清純初戀","性感誘惑","女僕咖啡廳","職場 OL 誘惑","女王調教系","溫泉旅館","海邊濕身寫真","深夜直播特輯","內衣寫真特輯","透視禮服晚宴","華語市場特供","大作劇情片"];
 const TIERS=[
  {name:"寫真拍攝",cost:10,rev:[30,80],need:0,stress:8,desc:"清純洋裝、笑容練習，入門第一步"},
@@ -508,14 +509,14 @@ function scout(loc){ if(S.funds<1)return bankrupt(); S.funds-=.5;refreshTop();sf
  let pool=CANDS.filter(c=>c.loc===loc&&c.id!=="genius");
  if(Math.random()<.07){ toast("✨ 稀有天才出現了！"); return meet(CANDS.find(c=>c.id==="genius")); }
  meet(pick(pool)); }
-function meet(c,cafe){ setBg(cafe?"cafe":c.loc==="新宿"?"office":"title");setPortrait(c.img);mood="sweet";
+function meet(c,cafe){ setBg(cafe?"cafe":c.loc==="新宿"?"night":c.loc==="下北澤"?"talk":"title");setPortrait(c.img);mood="sweet";
  const intro=cafe?[
   {bg:"cafe",img:"dress",who:"旁白",text:"第一次上街，連續被拒絕三次：網紅店員擺手、模特兒冷笑、路人繞開。他蹲在咖啡店門口喘氣——抬頭，看見擦桌子的小林櫻，正對著玻璃窗偷偷練習微笑。"},
   {who:"{me}",text:"就是她了。"},
   {who:"旁白",text:"遞出名片，她嚇一跳，名片掉在地上。兩人同時蹲下去撿，頭差點撞到。"},
   {who:"小林櫻",text:c.line}
  ]:[
-  {who:"旁白",text:"【"+c.loc+"】人潮之中，一個身影讓你停下腳步。"+c.desc},
+  {img:c.img,who:"旁白",text:"【"+c.loc+"】人潮之中，一個身影讓你停下腳步。"+c.desc},
   {who:c.name,text:c.line}
  ];
  intro.push({who:"旁白",text:"【"+c.name+"・"+c.age+" 歲・"+c.type+"】"+c.desc+" 你要怎麼開口？",choices:[
@@ -534,7 +535,7 @@ function talk(c,cafe,bonus){ const rate=clamp(100-c.diff+bonus+S.scoutBonus,5,95
  play([{who:c.name,text:"……你剛才說的，是認真的嗎？不是那種騙人的公司吧？"},
        {who:"{me}",text:"認真的。我沒錢沒人脈，但我會陪你一起拚。先談條件——你開，我聽。"}],
   ()=>negotiate(c)); }
-function negotiate(c){ setPortrait(c.img);
+function negotiate(c){ setBg("office");setPortrait(c.img);
  panel("<h2>📝 簽約談判・"+c.name+"</h2><p>"+c.age+" 歲・"+c.type+"。演技 "+c.act+"／魅力 "+c.charm+"／人氣 "+c.pop+"。她期望月薪 <b>¥"+c.salary+" 萬</b>。每月固定支出＝房租 15 萬＋生活費 10 萬＋她的底薪。</p>"+
  '<div class="grid">'+
  '<button class="bigbtn" id="nLow">💸 壓價簽約<small>月薪 ¥'+Math.round(c.salary*.7)+' 萬・好感低，她記在心裡</small></button>'+
@@ -543,7 +544,7 @@ function negotiate(c){ setPortrait(c.img);
  '<button class="bigbtn" id="nBack">↩ 先不簽<small>回去繼續逛街開發</small></button></div>');
  const sign=(sal,love)=>{ S.salary=sal;
   S.girl={id:c.id,name:c.name,age:c.age,type:c.type,stage:c.name,img:c.img,act:c.act,charm:c.charm,
-   pop:c.pop,energy:80,mood:65,stress:20,love:clamp(c.love+love,0,100),owned:["清純洋裝"],outfit:"清純洋裝",names:c.names};
+   pop:c.pop,energy:80,mood:65,stress:20,love:clamp(c.love+love,0,100),owned:[],outfit:"招牌造型",baseImg:c.img,names:c.names};
   S.fans=Math.round(c.pop*400); sfx("heart"); stageName(c); };
  $("nLow").onclick=()=>sign(Math.round(c.salary*.7),-12);
  $("nFair").onclick=()=>sign(c.salary,8);
@@ -568,7 +569,7 @@ function weekIntro(){ refreshTop(); if(S.funds<0)return bankrupt();
  const w=S.week,g=S.girl; setBg(w>=10?"redcarpet":"office");setPortrait(g.img);
  const settle=(w===4||w===8)?[monthSettle()]:[];
  const fixed={
- 3:[{bg:"talk",who:"旁白",text:"【第 3 週・第一次拍寫真】攝影棚裡，她穿清純洋裝站在燈光下，手抖到拿不住道具。"},
+ 3:[{bg:"talk",img:"dress",who:"旁白",text:"【第 3 週・第一次拍寫真】攝影棚裡，她穿清純洋裝站在燈光下，手抖到拿不住道具。"},
     {who:"{girl}",text:"社長，我好緊張……大家都在看我。"},
     {who:"旁白",text:"你要怎麼做？",choices:[
       {t:"🤲 走過去握住她的手：「看著我就好。」",fx:{love:10,mood:8,stress:-10},reply:[{who:"{girl}",text:"……嗯。社長在的話，我就不怕了。"}]},
@@ -579,11 +580,11 @@ function weekIntro(){ refreshTop(); if(S.funds<0)return bankrupt();
     {who:"媽媽",text:"你在東京到底在做什麼？錢還夠嗎？不行就回來，家裡永遠有你的房間。"},
     {who:"{me}",text:"媽，我很好。公司剛起步，再給我兩個月。我會讓你看到成果的。"},
     {who:"旁白",text:"掛掉電話，你盯著帳本。退路就在那裡，但你不想走。"}],
- 6:[{bg:"office",mood:"sweet",who:"旁白",text:"【第 6 週・作品上架】凌晨，你盯著銷量數字一格一格往上跳。她抱著枕頭，眼睛不敢看螢幕。"},
+ 6:[{bg:"office",img:g.img,mood:"sweet",who:"旁白",text:"【第 6 週・作品上架】凌晨，你盯著銷量數字一格一格往上跳。她抱著枕頭，眼睛不敢看螢幕。"},
     {who:"{girl}",text:"社長，賣得怎麼樣……你不要騙我。"},
     {who:"旁白",text:"你把螢幕轉向她。數字還在跳。她愣住，眼淚掉下來。"},
     {who:"{girl}",text:"真的有人買……真的有人喜歡我……"},
-    {bg:"gown",mood:"villain",who:"旁白",text:"【業界聚會】她穿開高衩晚禮服，緊張地抓著你的袖子。黑崎龍一——黑崎娛樂社長，業界龍頭——端著酒杯走過來，笑得很客氣，眼睛不笑。"},
+    {bg:"gown",img:"gown",mood:"villain",who:"旁白",text:"【業界聚會】她穿開高衩晚禮服，緊張地抓著你的袖子。黑崎龍一——黑崎娛樂社長，業界龍頭——端著酒杯走過來，笑得很客氣，眼睛不笑。"},
     {who:"黑崎龍一",text:"哎呀，台灣來的朋友，勇氣可嘉啊。台灣上班族？這裡是東京，不是夜市。你的名片，我拿來墊杯子都嫌薄。"},
     {who:"黑崎龍一",text:"這位就是你簽的新人？底子不錯。可惜了，跟著小公司，一輩子出不了頭。小姑娘，想通了隨時來找我，我的資源是他的十倍。"},
     {who:"旁白",text:"她往你身後縮了半步。你怎麼做？",choices:[
@@ -591,15 +592,15 @@ function weekIntro(){ refreshTop(); if(S.funds<0)return bankrupt();
       {t:"🤝 讓她自己回答",fx:{love:S.girl.love>=50?15:-5,pop:3},reply:[{who:"{girl}",text:S.girl.love>=50?"謝謝黑崎社長。我跟社長一起拚，就夠了。":"我……我還沒想好……對不起。"}]},
       {t:"😏 笑著接下名片：「謝謝，墊杯子剛好。」",fx:{pop:5,mood:8},reply:[{who:"黑崎龍一",text:"……哼。小公司能撐三個月就不錯了。我們走著瞧。"}]}]},
     {who:"旁白",text:"回辦公室的路上，她小聲說：「社長，我剛才是不是給你惹麻煩了？」你說：「沒有。妳剛才帥呆了。」她臉紅，低頭笑。"}],
- 8:[{bg:"night",mood:"sweet",who:"旁白",text:"【第 8 週・深夜辦公室】她趴在桌上睡著了，手機螢幕亮著，是鄉下老家的照片。醒來時，她眼睛紅紅的。"},
+ 8:[{bg:"night",img:"night",mood:"sweet",who:"旁白",text:"【第 8 週・深夜辦公室】她趴在桌上睡著了，手機螢幕亮著，是鄉下老家的照片。醒來時，她眼睛紅紅的。"},
     {who:"{girl}",text:"社長……我想家了。壓力好大，我是不是不適合這一行？我想回鄉下……"},
     {who:"旁白",text:"這是她最脆弱的時刻。",choices:[
       {t:"🍲 帶她去吃家鄉味，今晚不談工作",fx:{love:15,mood:15,stress:-20,funds:-2},reply:[{who:"{girl}",text:"……好吃。社長，我再拚一次。這次不是為了夢想，是為了我們。"}]},
       {t:"📊 拿出粉絲留言給她看",fx:{love:8,mood:12,stress:-12},reply:[{who:"{girl}",text:"這麼多人留言說被我鼓勵到……我不能就這樣走。"}]},
       {t:"💪 「哭完就站起來。我們還沒輸。」",fx:{act:3,stress:-5,mood:5},reply:[{who:"{girl}",text:"……是，社長！がんばります！"}]}]}],
  10:[S.fans>=30000?
-    {bg:"redcarpet",mood:"win",who:"旁白",text:"【第 10 週・粉絲暴增】她的直播片段被轉爆，華語圈也開始討論她！粉絲一夜暴增，廠商邀約塞滿信箱。",do:()=>fx({fans:Math.round(S.fans*.6)+20000,pop:10,funds:30})}:
-    {bg:"office",mood:"villain",who:"旁白",text:"【第 10 週・醜聞危機】八卦帳號爆料她的過去，留言區吵翻天。背後隱約有黑崎的水軍在帶風向。她躲在辦公室不敢看手機。",choices:[
+    {bg:"redcarpet",img:"redcarpet",mood:"win",who:"旁白",text:"【第 10 週・粉絲暴增】她的直播片段被轉爆，華語圈也開始討論她！粉絲一夜暴增，廠商邀約塞滿信箱。",do:()=>fx({fans:Math.round(S.fans*.6)+20000,pop:10,funds:30})}:
+    {bg:"office",img:g.img,mood:"villain",who:"旁白",text:"【第 10 週・醜聞危機】八卦帳號爆料她的過去，留言區吵翻天。背後隱約有黑崎的水軍在帶風向。她躲在辦公室不敢看手機。",choices:[
       {t:"🛡 發聲明力挺她，公開她的努力",fx:{love:15,pop:5,fans:-3000},reply:[{who:"{girl}",text:"社長，你不怕被我拖累嗎……謝謝你站在我這邊。"}]},
       {t:"🤫 冷處理，等風頭過去",fx:{stress:15,mood:-10,fans:-8000},reply:[{who:"旁白",text:"熱度慢慢退了，但她好幾天沒笑。"}]},
       {t:"🔥 直播正面回應，真粉絲應援戰",fx:{pop:8,fans:15000,stress:10},reply:[{who:"旁白",text:"真粉絲湧入直播間打爆水軍！「我們相信{girl}！」刷滿螢幕。"}]}]}]
@@ -634,23 +635,23 @@ function runActions(list){ if(!list.length)return randomEvent();
  if(g.energy<15&&a!=="rest"){ play([{who:"{girl}",text:"社長……我真的沒力氣了。對不起……"},
    {who:"旁白",text:"體力見底，行動自動改為休息。硬撐只會倒下。"}],()=>{fx({energy:35,stress:-15,mood:5});done();});return; }
  if(a==="act"){ const gain=g.type.includes("夢想")?rnd(6,10):rnd(4,7);
-  play([{bg:"talk",who:"旁白",text:"演技訓練：台詞、走位、鏡頭感。她一遍遍重來，汗濕了瀏海也不喊停。"},
+  play([{bg:"talk",img:"talk",who:"旁白",text:"演技訓練：台詞、走位、鏡頭感。她一遍遍重來，汗濕了瀏海也不喊停。"},
    {who:"{girl}",text:"再一次！剛才那個眼神，我可以更好。"}],()=>{fx({act:gain,energy:-12,stress:6});done();}); }
- else if(a==="fit"){ play([{bg:"bikini",who:"旁白",text:"健身保養：瑜珈、飲食控制、皮膚保養。鏡子裡的她，線條越來越漂亮。"},
+ else if(a==="fit"){ play([{bg:"bikini",img:"bikini",who:"旁白",text:"健身保養：瑜珈、飲食控制、皮膚保養。鏡子裡的她，線條越來越漂亮。"},
    {who:"{girl}",text:"社長，你看！腰圍又小了。……你不要一直看啦。"}],()=>{fx({charm:rnd(3,6),energy:-8,mood:8,stress:-5});done();}); }
- else if(a==="rest"){ play([{bg:"cafe",who:"旁白",text:"休息日：睡到自然醒、逛街、吃她最愛的甜點。她笑得像個普通女孩。"},
+ else if(a==="rest"){ play([{bg:"cafe",img:"cafe",who:"旁白",text:"休息日：睡到自然醒、逛街、吃她最愛的甜點。她笑得像個普通女孩。"},
    {who:"{girl}",text:"好久沒這麼放鬆了。社長，謝謝你沒有把我當機器。"}],()=>{fx({energy:40,stress:-25,mood:15,love:3});done();}); }
  else if(a==="live"){ const deep=g.love>=45;
-  play([{bg:"office",who:"旁白",text:"直播宣傳：她對著鏡頭聊天唱歌，粉絲留言刷個不停。"+(deep?"今晚是深夜直播特輯——性感服裝、禮物點名互動，聊天室直接暴動。":"")},
+  play([{bg:deep?"night":"office",img:deep?(g.outfit!=="招牌造型"?g.img:"queen"):g.img,who:"旁白",text:"直播宣傳：她對著鏡頭聊天唱歌，粉絲留言刷個不停。"+(deep?"今晚是深夜直播特輯——性感服裝、禮物點名互動，聊天室直接暴動。":"")},
    {who:"{girl}",text:"大家晚安～我是{girl}！謝謝你們一直陪我。♥"}],()=>{
    const gift=Math.round((rnd(1,5)+S.fans/20000)*(deep?2.2:1)*(g.type.includes("清純")?1.5:1));
    fx({fans:Math.round(rnd(800,3000)*(1+g.pop/40)*(deep?1.8:1)),funds:gift,pop:2,energy:-10,stress:deep?10:5,mood:8});done();}); }
  else if(a==="date"){ const scenes=[
-   [{bg:"night",who:"旁白",text:"深夜加班：兩人趕企劃到半夜，她趴在桌上睡著。你把外套披在她肩上，她迷迷糊糊抓住你的袖子。"},
+   [{bg:"night",img:"night",who:"旁白",text:"深夜加班：兩人趕企劃到半夜，她趴在桌上睡著。你把外套披在她肩上，她迷迷糊糊抓住你的袖子。"},
     {who:"{girl}",text:"社長……不要走……再陪我一下下……"}],
-   [{bg:"cafe",who:"旁白",text:"雨天共傘：東京下起雨，一把傘兩個人，她的肩膀靠得好近，髮香混著雨味。"},
+   [{bg:"cafe",img:"cafe",who:"旁白",text:"雨天共傘：東京下起雨，一把傘兩個人，她的肩膀靠得好近，髮香混著雨味。"},
     {who:"{girl}",text:"社長的傘，好小。……不過，我喜歡這樣。"}],
-   [{bg:"office",who:"旁白",text:"慶功小酌：銷量破紀錄，兩人在辦公室開了便宜香檳。她臉紅紅地舉杯。"},
+   [{bg:"office",img:g.img,who:"旁白",text:"慶功小酌：銷量破紀錄，兩人在辦公室開了便宜香檳。她臉紅紅地舉杯。"},
     {who:"{girl}",text:"敬社長。敬我們——還沒結束的故事。"}]];
   play(pick(scenes),()=>{fx({love:rnd(7,12),mood:12,stress:-10});done();}); }
  else if(a==="shoot"){ shootMenu(done); } }
@@ -661,7 +662,7 @@ function shootMenu(done){ setBg("talk");setPortrait(S.girl.img);
  $("shootBack").onclick=()=>runActions(["live"].concat([]))&&done&&null;
  $("shootBack").onclick=()=>{ play([{who:"旁白",text:"改成直播宣傳，穩穩賺。"}],done); fx({fans:rnd(500,1500),funds:rnd(1,4),energy:-8}); };
  document.querySelectorAll(".tierbtn").forEach(b=>b.onclick=()=>themeMenu(+b.dataset.i,done)); }
-function themeMenu(ti,done){ const t=TIERS[ti];
+function themeMenu(ti,done){ const t=TIERS[ti];setBg("talk");setPortrait(S.girl.img);
  panel("<h2>🎬 "+t.name+"・選題材</h2><p>題材越極大膽，粉絲反應越爆，壓力與醜聞風險也越高。</p>"+
  '<div class="grid">'+THEMES.map((th,i)=>'<button class="bigbtn themebtn" data-i="'+i+'">'+th+'<small>銷量倍率 x'+(1+i*.06).toFixed(2)+'</small></button>').join("")+"</div>");
  document.querySelectorAll(".themebtn").forEach(b=>b.onclick=()=>doShoot(ti,+b.dataset.i,done)); }
@@ -673,13 +674,14 @@ function doShoot(ti,thi,done){ const t=TIERS[ti],g=S.girl,theme=THEMES[thi];
  const rev=Math.round((t.rev[0]+(t.rev[1]-t.rev[0])*clamp(ratio,0,1))*clamp(ratio,.5,1.4));
  const fansGain=Math.round(rev*rnd(120,260)*(ti+1));
  mood=ti>=2?"sweet":"street";
+ const shootImg=g.outfit!=="招牌造型"?g.img:(THEME_IMG[theme]||g.img);
  play([
-  {bg:g.img,who:"旁白",text:"【"+t.name+"・"+theme+"】攝影棚燈光全開。她深吸一口氣，走進鏡頭——緊張、投入、每一次重拍都比上一次更放得開。導演喊卡，全場鼓掌。"},
+  {bg:shootImg,img:shootImg,who:"旁白",text:"【"+t.name+"・"+theme+"】攝影棚燈光全開。她深吸一口氣，走進鏡頭——緊張、投入、每一次重拍都比上一次更放得開。導演喊卡，全場鼓掌。"},
   {who:"{girl}",text:ti>=2?"社長……我把自己交給鏡頭了。你有好好看著我嗎？":"拍完了！社長，我剛才表現怎麼樣？"},
   {who:"旁白",text:"銷量結算：收入 "+yen(rev*10000)+"（成本 ¥"+t.cost+" 萬），新粉絲 +"+fmt(fansGain)+"。"+(rev>t.cost*2?"🔥 賣爆了！廠商電話打不停。":rev>t.cost?"穩穩回本，還有賺。":"銷量不如預期……業界就是這麼現實。")}
  ],()=>{ fx({funds:rev,fans:fansGain,pop:Math.round(2+ti*2+ratio*3),energy:-18,stress:t.stress,mood:rev>t.cost?10:-6,love:ti>=2?5:2});
   if(S.funds<0)return bankrupt(); done(); }); }
-function randomEvent(){ const g=S.girl;
+function randomEvent(){ const g=S.girl;setBg("office");setPortrait(g.img);
  const evs=[
   [{who:"旁白",text:"【隨機事件・粉絲送禮】粉絲寄來手寫信和禮物，塞滿小辦公室。她一封封讀到哭。",choices:[
     {t:"📸 拍開箱直播回饋粉絲",fx:{fans:4000,mood:10},reply:[{who:"{girl}",text:"你們的心意，我全部收到了！"}]},
@@ -729,15 +731,15 @@ function fansMenu(){ const g=S.girl;setPortrait(g.img);
  $("fanBack").onclick=planWeek;
  const fb=$("fSub"); if(fb)fb.onclick=()=>{S.subs=true;play([{who:"旁白",text:"付費訂閱開通！限定寫真與幕後花絮上架，會員數穩定成長，收入每週入帳。"}],fansMenu);};
  const fm=$("fMeet"); if(fm)fm.onclick=()=>play([
-   {bg:"redcarpet",who:"旁白",text:"【粉絲見面會】隊伍排到街口。她第一次近距離見粉絲，握手拍照到手軟，最後哭了出來。"},
+   {bg:"redcarpet",img:"redcarpet",who:"旁白",text:"【粉絲見面會】隊伍排到街口。她第一次近距離見粉絲，握手拍照到手軟，最後哭了出來。"},
    {who:"{girl}",text:"謝謝你們……真的謝謝你們喜歡這樣的我。"}],
    ()=>{fx({funds:rnd(40,90),fans:8000,pop:6,energy:-15,mood:15});fansMenu();});
  const fn=$("fNight"); if(fn)fn.onclick=()=>play([
-   {bg:"night",mood:"sweet",who:"旁白",text:"【深夜直播特輯】性感服裝、禮物點名互動，聊天室禮物刷到當機。黑粉也湧入，但真粉絲把他們淹沒了。"},
+   {bg:"night",img:g.outfit!=="招牌造型"?g.img:"queen",mood:"sweet",who:"旁白",text:"【深夜直播特輯】性感服裝、禮物點名互動，聊天室禮物刷到當機。黑粉也湧入，但真粉絲把他們淹沒了。"},
    {who:"{girl}",text:"今晚只屬於你們喔……社長，你也在看嗎？"}],
    ()=>{fx({funds:rnd(15,40),fans:rnd(6000,15000),pop:5,stress:12,energy:-12});fansMenu();});
  const ft=$("fTw"); if(ft)ft.onclick=()=>{S.flags.tw=true;play([
-   {bg:"redcarpet",mood:"win",who:"旁白",text:"【台灣粉絲見面會】台北場爆滿！她用練習了好久的中文說：「大家好，我是{girl}，我愛台灣！」全場尖叫，你在台下紅了眼眶。"}],
+   {bg:"redcarpet",img:"redcarpet",mood:"win",who:"旁白",text:"【台灣粉絲見面會】台北場爆滿！她用練習了好久的中文說：「大家好，我是{girl}，我愛台灣！」全場尖叫，你在台下紅了眼眶。"}],
    ()=>{fx({funds:rnd(60,120),fans:30000,pop:10,love:10});fansMenu();});}; }
 function finale(){ const settle=monthSettle();mood="win";
  const rank=S.fans>=500000?3:S.fans>=200000?6:S.fans>=80000?9:S.fans>=30000?15:28;
@@ -784,7 +786,7 @@ function saveModal(loadOnly){ const arr=slots();
   const a=slots();a[+b.dataset.save]=JSON.parse(JSON.stringify(S));
   localStorage.setItem("fanshen_saves",JSON.stringify(a));toast("✅ 已存檔");saveModal(loadOnly); });
  document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{ const s=slots()[+b.dataset.load];
-  if(!s)return; S=s;enterGameMode();$("modal").style.display="none";$("titleScr").style.display="none";
+  if(!s)return; S=s; if(S.girl&&!S.girl.baseImg){const cc=CANDS.find(x=>x.id===S.girl.id); if(cc)S.girl.baseImg=cc.img;} enterGameMode();$("modal").style.display="none";$("titleScr").style.display="none";
   refreshTop();toast("✅ 讀檔完成");
   if(!S.girl)scoutMenu(); else weekIntro(); }); }
 /* ---------- wiring ---------- */
