@@ -809,7 +809,8 @@ function statBars(g){ const rows=[["演技","act"],["魅力","charm"],["人氣",
 function fanTier(){ return S.fans>=1000000?"傳說級":S.fans>=500000?"新人王候選":S.fans>=100000?"反派已注意到":S.fans>=10000?"小有名氣":"默默無名"; }
 /* ---------- new game / opening ---------- */
 function newGame(name,company){ S={name:name||"阿凱",company:company||"櫻花娛樂",funds:300,fans:0,week:1,
- girl:null,salary:20,subs:false,rejects:0,scoutBonus:0,works:0,flags:{},sel:[]};
+ girl:null,salary:20,subs:false,rejects:0,scoutBonus:0,works:0,flags:{},sel:[],
+ scoutSeen:{"澀谷":[],"新宿":[],"下北澤":[]},lastScoutId:null};
  $("titleScr").style.display="none";refreshTop();mood="villain";
  play([
   {bg:"herooffice",img:null,who:"旁白",text:"【閃回・台北】做了多年的普通上班族，生活一眼望到頭。今天，他把辭呈拍在主管桌上。"},
@@ -820,8 +821,32 @@ function newGame(name,company){ S={name:name||"阿凱",company:company||"櫻花�
   {who:"{me}",text:"好啊，東京。來吧。——{company}，今天開張！"},
   {who:"旁白",text:"旗下還沒有任何女優。第一步：親自上街，開發新人。がんばって、社長！"}
  ],scoutMenu); }
-function scoutMenu(){ setBg("street");setPortrait(null);mood="street";
- panel("<h2>🚶 街頭開發</h2><p>選一個地點去逛，隨機遇見候選人。每次逛街花 ¥5,000。連續被拒會提高下次成功率，別怕被拒——這就是你的本事。</p>"+
+/* 街頭開發輪替：每地區 3 位候選人輪流出現，3 位都遇過才開啟新一輪，
+   新一輪第一位也不接上一位；被拒或先不簽後再點同地區保證換人。
+   scoutSeen／lastScoutId 存在 S 裡，存檔會一起存，讀檔後接著輪替不重複。 */
+function ensureScoutState(){ if(!S)return;
+ if(!S.scoutSeen||typeof S.scoutSeen!=="object")S.scoutSeen={};
+ ["澀谷","新宿","下北澤"].forEach(loc=>{
+  const ids=CANDS.filter(c=>c.loc===loc&&c.id!=="genius").map(c=>c.id);
+  const seen=Array.isArray(S.scoutSeen[loc])?S.scoutSeen[loc]:[];
+  S.scoutSeen[loc]=[...new Set(seen.filter(id=>ids.includes(id)))]; });
+ if(typeof S.lastScoutId!=="string")S.lastScoutId=null; }
+function scoutPool(loc){ const signed=S.girl?S.girl.id:null;
+ return CANDS.filter(c=>c.loc===loc&&c.id!=="genius"&&c.id!==signed); }
+function nextCandidate(loc){ ensureScoutState();
+ const pool=scoutPool(loc); if(!pool.length)return null;
+ let unseen=pool.filter(c=>!S.scoutSeen[loc].includes(c.id));
+ if(!unseen.length){ /* 全部輪完才重複，且不馬上又遇見上一位 */
+  const prev=S.scoutSeen[loc][S.scoutSeen[loc].length-1];
+  S.scoutSeen[loc]=[];
+  unseen=pool.filter(c=>c.id!==prev);
+  if(!unseen.length)unseen=pool; }
+ return pick(unseen); }
+function recordEncounter(c,loc){ ensureScoutState(); S.lastScoutId=c.id;
+ if(c.id!=="genius"&&S.scoutSeen[loc]&&!S.scoutSeen[loc].includes(c.id))
+  S.scoutSeen[loc].push(c.id); }
+function scoutMenu(){ ensureScoutState(); setBg("street");setPortrait(null);mood="street";
+ panel("<h2>🚶 街頭開發</h2><p>選一個地點去逛，隨機遇見候選人。每次逛街花 ¥5,000。同一地區會輪流遇見不同的人，3 位都遇過後才會重複——被拒或先不簽，下次再來保證換人。連續被拒會提高下次成功率，別怕被拒——這就是你的本事。</p>"+
  '<div class="grid">'+
  '<button class="bigbtn" data-loc="澀谷">🌆 澀谷<small>網紅、清純鄰家、模特兒・人氣潛力高</small></button>'+
  '<button class="bigbtn" data-loc="新宿">🌃 新宿<small>夜店公關、御姐、拜金現實・魅力高</small></button>'+
@@ -829,19 +854,28 @@ function scoutMenu(){ setBg("street");setPortrait(null);mood="street";
  '<button class="bigbtn" id="cafeBtn">☕ 澀谷咖啡店<small>聽說有個女孩每天對著玻璃窗練習微笑……</small></button></div>'+
  "<p>資金 "+yen(S.funds*10000)+"｜已被拒 "+S.rejects+" 次（下次成功率 +"+S.scoutBonus+"%）</p>");
  document.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>scout(b.dataset.loc));
- $("cafeBtn").onclick=()=>meet(CANDS[0],true); }
-function scout(loc){ if(S.funds<1)return bankrupt(); S.funds-=.5;refreshTop();sfx("click");
- let pool=CANDS.filter(c=>c.loc===loc&&c.id!=="genius");
- if(Math.random()<.07){ toast("✨ 稀有天才出現了！"); return meet(CANDS.find(c=>c.id==="genius")); }
- meet(pick(pool)); }
-function meet(c,cafe){ const locBg=cafe?"cafewindow":c.id==="genius"?"shibuyanight":c.loc==="新宿"?"shinjuku":c.loc==="下北澤"?"theatre":"street"; setBg(locBg);setPortrait(c.img);mood="sweet";
- const intro=cafe?[
+ $("cafeBtn").onclick=scoutCafe; }
+function scout(loc){ if(S.funds<1)return bankrupt(); ensureScoutState();
+ S.funds-=.5;refreshTop();sfx("click");
+ /* 稀有天才 7% 維持；但剛遇過她（被拒／先不簽）時不連續出現，改換地區候選人 */
+ if(Math.random()<.07&&S.lastScoutId!=="genius"&&(!S.girl||S.girl.id!=="genius")){
+  toast("✨ 稀有天才出現了！"); return meet(CANDS.find(c=>c.id==="genius")); }
+ const c=nextCandidate(loc); if(c)meet(c); }
+function scoutCafe(){ ensureScoutState(); sfx("click");
+ const sakura=CANDS[0];
+ /* 咖啡店這一輪還沒遇過櫻就遇見她；已遇過（被拒／先不簽）就換澀谷其他候選人 */
+ if(!S.scoutSeen["澀谷"].includes("sakura")&&(!S.girl||S.girl.id!=="sakura"))
+  return meet(sakura,true);
+ const c=nextCandidate("澀谷"); if(c)meet(c,true); }
+function meet(c,cafe){ recordEncounter(c,cafe?"澀谷":c.loc);
+ const locBg=cafe?"cafewindow":c.id==="genius"?"shibuyanight":c.loc==="新宿"?"shinjuku":c.loc==="下北澤"?"theatre":"street"; setBg(locBg);setPortrait(c.img);mood="sweet";
+ const intro=(cafe&&c.id==="sakura")?[
   {bg:"cafewindow",img:"cand-sakura",who:"旁白",text:"第一次上街，連續被拒絕三次：網紅店員擺手、模特兒冷笑、路人繞開。他蹲在咖啡店門口喘氣——抬頭，看見擦桌子的小林櫻，正對著玻璃窗偷偷練習微笑。"},
   {who:"{me}",text:"就是她了。"},
   {bg:"cafewindow",img:"cand-sakura",who:"旁白",text:"遞出名片，她嚇一跳，名片掉在地上。兩人同時蹲下去撿，頭差點撞到。窗邊的光落在她臉上。"},
   {who:"小林櫻",text:c.line}
  ]:[
-  {bg:locBg,img:c.img,who:"旁白",text:"【"+c.loc+"】人潮之中，一個身影讓你停下腳步。"+c.desc},
+  {bg:locBg,img:c.img,who:"旁白",text:"【"+(cafe?"澀谷咖啡店":c.loc)+"】"+(cafe?"咖啡店窗邊，":"人潮之中，")+"一個身影讓你停下腳步。"+c.desc},
   {who:c.name,text:c.line}
  ];
  intro.push({who:"旁白",text:"【"+c.name+"・"+c.age+" 歲・"+c.type+"・"+c.look+"】"+c.desc+" 你要怎麼開口？",choices:[
@@ -1162,6 +1196,7 @@ function refreshContinue(){ const i=latestSlot(),btn=$("continueBtn"),info=$("co
   info.textContent="最近存檔（格 "+(i+1)+"）："+saveInfoText(slots()[i]); } }
 function loadSlot(i){ const sv=slots()[i]; if(!sv)return false;
  S=JSON.parse(JSON.stringify(sv));
+ ensureScoutState(); /* 讀檔接續街頭輪替：上次遇見誰有存下來，不會馬上重複；舊存檔沒紀錄就從新一輪開始 */
  if(S.girl){ const cc=CANDS.find(x=>x.id===S.girl.id);
   if(cc){ /* 年齡／長相／立繪以新版候選人資料為準，舊存檔自動更新 */
    S.girl.age=cc.age;S.girl.look=cc.look;S.girl.type=cc.type;S.girl.baseImg=cc.img;
